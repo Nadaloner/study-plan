@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Plan · January 2027 exams</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #ffffff; --text: #1f2328; --muted: #656d76; --border: #d0d7de;
+    --accent: #1f883d; --accent-soft: #dafbe1; --warn: #9a6700; --warn-soft: #fff8c5;
+    --danger: #cf222e; --danger-soft: #ffebe9;
+    --g0: #ebedf0; --g1: #9be9a8; --g2: #40c463; --g3: #30a14e; --g4: #216e39;
+    --free: #f3f4f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --card: #161b22; --text: #e6edf3; --muted: #8d96a0; --border: #30363d;
+      --accent: #3fb950; --accent-soft: #12261e; --warn: #d29922; --warn-soft: #272115;
+      --danger: #f85149; --danger-soft: #2d1416;
+      --g0: #161b22; --g1: #0e4429; --g2: #006d32; --g3: #26a641; --g4: #39d353;
+      --free: #0d1117;
+    }
+    .cell.empty { border: 1px solid #262c34; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* Day view */
+  .daynav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .daynav h2 { margin: 0; flex: 1; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 4px 10px; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .4; cursor: default; }
+  .slot-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  .task { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+  .task.done { background: var(--accent-soft); border-color: transparent; }
+  .task.done .what { text-decoration: line-through; color: var(--muted); }
+  .task.partial { border-left: 4px solid var(--warn); }
+  .task input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+  .task .subj { font-weight: 600; }
+  .task .what { font-size: 14px; }
+  .task .from { font-size: 12px; color: var(--warn); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .hours { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hours button { padding: 0 8px; min-width: 28px; }
+  .hours span { min-width: 64px; text-align: center; font-size: 14px; }
+  .note { padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 14px; }
+  .note.catch { background: var(--warn-soft); color: var(--warn); }
+  .note.exam { background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+  .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .banner { padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 14px; margin: 12px 0; }
+  .banner ol { margin: 6px 0 0; padding-left: 20px; }
+  .readonly .task input, .readonly .hours button { pointer-events: none; opacity: .5; }
+
+  /* Heatmap */
+  .heat { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+  .heat .col { display: flex; flex-direction: column; gap: 3px; }
+  .heat .lbl { font-size: 10px; color: var(--muted); height: 14px; white-space: nowrap; }
+  .daylbls { display: flex; flex-direction: column; gap: 3px; margin-right: 4px; padding-top: 17px; }
+  .daylbls div { height: 16px; font-size: 10px; color: var(--muted); line-height: 16px; }
+  .cell { width: 16px; height: 16px; border-radius: 3px; background: var(--g0); cursor: pointer; position: relative; }
+  .cell.out { background: transparent; cursor: default; }
+  .cell.l1 { background: var(--g1); } .cell.l2 { background: var(--g2); }
+  .cell.l3 { background: var(--g3); } .cell.l4 { background: var(--g4); }
+  .cell.future { opacity: .45; }
+  .cell.exam::after { content: ""; position: absolute; inset: -2px; border: 2px solid var(--danger); border-radius: 4px; }
+  .cell.today { outline: 2px solid var(--text); outline-offset: 1px; }
+  .cell.sel { outline: 2px solid #0969da; outline-offset: 1px; }
+  .legend { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend .cell { cursor: default; width: 12px; height: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .stat { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Subjects */
+  .subj-row { margin-bottom: 12px; }
+  .subj-row .top { display: flex; justify-content: space-between; font-size: 14px; gap: 8px; }
+  .subj-row .top small { color: var(--muted); }
+  .bar { height: 8px; background: var(--g0); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .big { height: 12px; }
+  .todo label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin-bottom: 6px; cursor: pointer; }
+  .todo input { accent-color: var(--accent); margin-top: 3px; }
+  .todo label.checked span { text-decoration: line-through; color: var(--muted); }
+  footer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📚 Study plan</h1>
+      <div class="sub">January 2027 exams · 19 Dec → 29 Jan · <span id="totPlanned"></span> h planned</div>
+    </div>
+    <div id="nextExam" class="chip"></div>
+  </header>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;font-size:14px">
+      <span><b id="totDone">0</b> of <span id="totPlanned2"></span> h done</span><span id="totPct" class="sub"></span>
+    </div>
+    <div class="bar big"><div id="totBar" style="width:0"></div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card" id="dayCard">
+        <div class="daynav">
+          <button id="prevDay" title="Previous day">‹</button>
+          <h2 id="dayTitle"></h2>
+          <button id="todayBtn">Today</button>
+          <button id="nextDay" title="Next day">›</button>
+        </div>
+        <div id="daySummary" class="summary"></div>
+        <div id="dayBody"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Subjects</h2>
+        <div id="subjects"></div>
+      </div>
+      <div class="card todo">
+        <h2>To do right away</h2>
+        <div id="todo"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Progress</h2>
+    <div style="display:flex">
+      <div class="daylbls"><div>Mon</div><div></div><div>Wed</div><div></div><div>Fri</div><div></div><div>Sun</div></div>
+      <div class="heat" id="heat"></div>
+    </div>
+    <div class="legend">
+      Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span class="cell l4"></span> More
+      &nbsp;·&nbsp; <span class="cell exam" style="background:var(--g0)"></span> exam day
+      &nbsp;·&nbsp; click a day to open it
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">0</b><small>day streak</small></div>
+      <div class="stat"><b id="stDays">0</b><small>days studied</small></div>
+      <div class="stat"><b id="stBacklog">0 h</b><small>to catch up</small></div>
+      <div class="stat"><b id="stAvg">0 h</b><small>avg per study day</small></div>
+    </div>
+  </div>
+
+  <footer>
+    Progress is saved in this browser.
+    <button id="exportBtn">Export backup</button>
+    <button id="importBtn">Import backup</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button id="resetBtn">Reset</button>
+  </footer>
+</div>
+
+<script>
+/* ---------- Plan data (from the Notion page "Study plan: January 2027 exams") ---------- */
+const SUBJECTS = {
+  Networks:    { name: "Computer Networks", exam: "2027-01-25", color: "#0969da", prio: 0 },
+  Algebra:     { name: "Algebra",           exam: "2027-01-25", color: "#8250df", prio: 1 },
+  Programming: { name: "Programming",       exam: "2027-01-27", color: "#bf3989", prio: 1 },
+  Cyber:       { name: "Cyber",             exam: "2027-01-15", color: "#cf222e", prio: 1 },
+  Logic:       { name: "Logic",             exam: "2027-01-18", color: "#bc4c00", prio: 1 },
+  OS:          { name: "Operating Systems", exam: "2027-01-29", color: "#1a7f37", prio: 1 },
+  Algorithms:  { name: "Algorithms",        exam: "2027-01-19", color: "#9a6700", prio: 2 } // cut first if behind
+};
+// Slot: array of [subject, hours, task] | {note, kind} where kind: free | catch | exam
+const F = { note: "Free", kind: "free" };
+const C = { note: "Catch-up: use it for anything left over", kind: "catch" };
+const X = (...s) => ({ note: "🎯 " + s.map(k => SUBJECTS[k].name.toUpperCase()).join(" + ") + " EXAM", kind: "exam", exams: s });
+const PLAN = {
+  "2026-12-19": [[["Algebra",2,"Review the theory, mark what you don't remember (11:00–13:00)"]],
+                 [["Algebra",1,"Exercises (15:00–16:00)"],["Programming",2,"Review the basics and do a few exercises (16:15–18:15)"]]],
+  "2026-12-20": [[["Networks",3,"Mark what's missing compared with the syllabus, then the 8 and 9 October lectures"]],[["Algorithms",2,"Complexity and recurrences"]]],
+  "2026-12-21": [[["Networks",3,"Lectures up to 15 October, from the telephone to modems"]],[["Algorithms",2,"Sorting"]]],
+  "2026-12-22": [[["Networks",3,"Mobile telephony and error correction"]],[["Algorithms",2,"Basic data structures"]]],
+  "2026-12-23": [[["Networks",3,"Data link layer and protocols"]],[["Algorithms",2,"Trees and heaps"]]],
+  "2026-12-24": [[["Algebra",2,"Exercises on the topics marked on the 19th"]], F],
+  "2026-12-25": [F, F],
+  "2026-12-26": [F, F],
+  "2026-12-27": [[["Networks",3,"Topics after data link, part 1"]],[["Algorithms",2,"Hashing"]]],
+  "2026-12-28": [[["Networks",3,"Topics after data link, part 2"]],[["Programming",2,"One past paper, mark your mistakes"]]],
+  "2026-12-29": [[["Networks",3,"Topics after data link, part 3"]],[["OS",2,"Quick review, mark your weak points"]]],
+  "2026-12-30": [[["Networks",3,"Part 4, syllabus finished"]],[["Algebra",2,"One past paper, mark your mistakes"]]],
+  "2026-12-31": [[["Algorithms",2,"Exercises on the topics covered so far"]], F],
+  "2027-01-01": [F, F],
+  "2027-01-02": [[["Networks",3,"Exercises, first half of the syllabus"]],[["Algorithms",2,"Graphs and traversals"]]],
+  "2027-01-03": [[["Algorithms",3,"Shortest paths and spanning trees"]],[["Programming",2,"Exercises on your mistakes from the 28th"]]],
+  "2027-01-04": [[["Algebra",3,"Exercises on your mistakes from the 30th"]], C],
+  "2027-01-05": [[["Algorithms",3,"Greedy and dynamic programming"]], C],
+  "2027-01-06": [F, F],
+  "2027-01-07": [[["Networks",3,"Exercises and theory, second half of the syllabus"]], F],
+  "2027-01-08": [[["Algorithms",3,"Dynamic programming, exercises"]],[["Logic",2,"One past paper, mark your mistakes"]]],
+  "2027-01-09": [[["Networks",3,"First timed mock exam"]], C],
+  "2027-01-10": [F, F],
+  "2027-01-11": [[["Algorithms",3,"Past paper"]],[["Cyber",2,"Review, first half"]]],
+  "2027-01-12": [[["Programming",3,"One timed past paper and corrections"]],[["Algorithms",2,"Exercises you got wrong"]]],
+  "2027-01-13": [[["Cyber",2,"Review, second half"]],[["Algorithms",2,"Mixed exercises"]]],
+  "2027-01-14": [[["Cyber",3,"Mock exam and corrections"]], F],
+  "2027-01-15": [X("Cyber"), F],
+  "2027-01-16": [[["Logic",3,"Exercises by type"]],[["Algorithms",2,"Past paper"]]],
+  "2027-01-17": [[["Logic",2,"Mock exam and corrections"]],[["Algorithms",2,"Most common exercises"]]],
+  "2027-01-18": [X("Logic"), [["Algorithms",2,"Review only"]]],
+  "2027-01-19": [X("Algorithms"), { note: "Write down what came up, then free", kind: "free" }],
+  "2027-01-20": [[["Networks",3,"Mistakes from the mock exam, review of the first half"]],[["Algebra",2,"Exercises by type"]]],
+  "2027-01-21": [[["Networks",2,"Review, second half"]],[["Programming",2,"Mixed exercises"]]],
+  "2027-01-22": [[["Networks",3,"Second timed mock exam"]], C],
+  "2027-01-23": [[["Algebra",3,"Mock exam and corrections"]],[["Networks",2,"Mistakes and weak points"]]],
+  "2027-01-24": [[["Algebra",1,"Light review"],["Networks",2,"Light review"]], F],
+  "2027-01-25": [X("Algebra","Networks"), { note: "Rest after the exams", kind: "free" }],
+  "2027-01-26": [[["Programming",3,"Mock exam and corrections"]], F],
+  "2027-01-27": [X("Programming"), F],
+  "2027-01-28": [[["OS",3,"Review, starting from the weak points you marked on 29 December"]],[["OS",2,"Mock exam and questions"]]],
+  "2027-01-29": [X("OS"), { note: "Done! 🎉", kind: "free" }]
+};
+const TODO = [
+  "Check the registration deadlines for all 7 exams",
+  "Check that the times of Algebra and Computer Networks, both on the 25th, don't overlap",
+  "Download the syllabus and past papers for every exam"
+];
+const START = "2026-12-19", END = "2027-01-29";
+
+/* ---------- Derived session list ---------- */
+const SESSIONS = []; // {id, date, slot, subj, h, task}
+for (const [date, slots] of Object.entries(PLAN)) {
+  slots.forEach((slot, si) => {
+    if (Array.isArray(slot)) slot.forEach(([subj, h, task], i) =>
+      SESSIONS.push({ id: `${date}-${si}-${i}`, date, slot: si, subj, h, task }));
+  });
+}
+const BY_ID = Object.fromEntries(SESSIONS.map(s => [s.id, s]));
+const TOTAL = SESSIONS.reduce((a, s) => a + s.h, 0);
+
+/* ---------- Dates ---------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const fmt = (s, opts = { weekday: "short", day: "numeric", month: "short" }) => parse(s).toLocaleDateString("en-GB", opts);
+const TODAY = new URLSearchParams(location.search).get("today") || iso(new Date());
+
+/* ---------- State ---------- */
+const KEY = "studyplan-jan2027-v1";
+let state = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.logs)) return { todo: {}, ...s }; } catch {}
+  return { logs: [], todo: {} };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+
+const doneOf = id => state.logs.filter(l => l.s === id).reduce((a, l) => a + l.h, 0);
+const remainingOf = id => Math.max(0, BY_ID[id].h - doneOf(id));
+const hoursOn = date => state.logs.filter(l => l.d === date).reduce((a, l) => a + l.h, 0);
+const r1 = n => Math.round(n * 10) / 10;
+const hfmt = n => (Number.isInteger(r1(n)) ? r1(n) : r1(n).toFixed(1)) + " h";
+
+function addHours(id, date, h) {
+  const rem = remainingOf(id);
+  h = Math.min(h, rem);
+  if (h <= 0) return;
+  const ex = state.logs.find(l => l.s === id && l.d === date);
+  if (ex) ex.h = r1(ex.h + h); else state.logs.push({ d: date, s: id, h: r1(h) });
+  save();
+}
+function removeHours(id, date, h) {
+  // take from the given date first, then from the most recent other logs
+  const logs = state.logs.filter(l => l.s === id).sort((a, b) => (a.d === date ? 1 : 0) - (b.d === date ? 1 : 0) || a.d.localeCompare(b.d));
+  while (h > 0 && logs.length) {
+    const l = logs.pop(), take = Math.min(h, l.h);
+    l.h = r1(l.h - take); h = r1(h - take);
+  }
+  state.logs = state.logs.filter(l => l.h > 0);
+  save();
+}
+
+/* A session carries over while its subject's exam hasn't happened yet */
+const isAlive = (s, onDate) => SUBJECTS[s.subj].exam > onDate;
+function backlog(onDate) {
+  return SESSIONS
+    .filter(s => s.date < onDate && isAlive(s, onDate) && remainingOf(s.id) > 0)
+    .sort((a, b) => SUBJECTS[a.subj].prio - SUBJECTS[b.subj].prio
+      || SUBJECTS[a.subj].exam.localeCompare(SUBJECTS[b.subj].exam) || a.date.localeCompare(b.date));
+}
+
+/* ---------- Render ---------- */
+let view = TODAY < START ? START : TODAY > END ? END : TODAY;
+const $ = id => document.getElementById(id);
+
+function taskRow(s, date, carried) {
+  const done = doneOf(s.id), full = done >= s.h - 1e-9;
+  const el = document.createElement("div");
+  el.className = "task" + (full ? " done" : done > 0 ? " partial" : "");
+  const sub = SUBJECTS[s.subj];
+  el.innerHTML = `
+    <input type="checkbox" ${full ? "checked" : ""} title="Mark as done">
+    <div>
+      <div><span class="dot" style="background:${sub.color}"></span><span class="subj">${sub.name}</span></div>
+      <div class="what">${s.task}</div>
+      ${carried ? `<div class="from">↪ left over from ${fmt(s.date)}</div>` : ""}
+    </div>
+    <div class="hours">
+      <button data-a="-" title="Remove half an hour">−</button>
+      <span>${hfmt(done).replace(" h", "")} / ${s.h} h</span>
+      <button data-a="+" title="Add half an hour">+</button>
+    </div>`;
+  el.querySelector("input").onchange = e => e.target.checked ? addHours(s.id, date, s.h) : removeHours(s.id, date, done);
+  el.querySelector('[data-a="+"]').onclick = () => addHours(s.id, date, 0.5);
+  el.querySelector('[data-a="-"]').onclick = () => removeHours(s.id, date, 0.5);
+  return el;
+}
+
+function renderDay() {
+  const date = view, body = $("dayBody"), summary = $("daySummary");
+  const isToday = date === TODAY, isFuture = date > TODAY;
+  $("dayTitle").textContent = (isToday ? "Today · " : "") + fmt(date, { weekday: "long", day: "numeric", month: "long" });
+  $("prevDay").disabled = date <= START;
+  $("nextDay").disabled = date >= END;
+  $("todayBtn").disabled = isToday || TODAY < START || TODAY > END;
+  body.innerHTML = ""; summary.innerHTML = "";
+  $("dayCard").classList.toggle("readonly", isFuture);
+
+  const slots = PLAN[date];
+  if (!slots) { body.innerHTML = `<div class="note">Nothing planned for this day.</div>`; return; }
+
+  const todays = SESSIONS.filter(s => s.date === date);
+  const carried = isToday ? backlog(date) : [];
+  const plannedLeft = todays.reduce((a, s) => a + remainingOf(s.id), 0);
+  const carriedLeft = carried.reduce((a, s) => a + remainingOf(s.id), 0);
+  const chips = [];
+  if (todays.length) chips.push(`📅 ${hfmt(plannedLeft)} planned left`);
+  if (carriedLeft) chips.push(`↪ ${hfmt(carriedLeft)} carried over`);
+  chips.push(`✅ ${hfmt(hoursOn(date))} logged ${isToday ? "today" : "this day"}`);
+  summary.innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join("");
+
+  if (isFuture) body.insertAdjacentHTML("beforeend", `<div class="banner">Preview of an upcoming day: you can log hours once it arrives.</div>`);
+
+  if (carried.length) {
+    body.insertAdjacentHTML("beforeend", `<div class="slot-label">Left over from previous days</div>`);
+    carried.forEach(s => body.appendChild(taskRow(s, date, true)));
+  }
+  ["Morning · 9:30–12:30", "Afternoon · 15:00–17/18:00"].forEach((label, si) => {
+    const slot = slots[si];
+    body.insertAdjacentHTML("beforeend", `<div class="slot-label">${label}</div>`);
+    if (Array.isArray(slot)) todays.filter(s => s.slot === si).forEach(s => body.appendChild(taskRow(s, date, false)));
+    else {
+      let note = slot.note;
+      if (slot.kind === "catch" && isToday && !carried.length) note = "Catch-up slot: nothing left over, you're on track 🎉";
+      body.insertAdjacentHTML("beforeend", `<div class="note ${slot.kind}">${note}</div>`);
+    }
+  });
+
+  if (isToday && carriedLeft >= 3) {
+    body.insertAdjacentHTML("beforeend", `<div class="banner"><b>Falling behind?</b> From your plan:
+      <ol><li>Use the Catch-up slots first.</li><li>Then cut Algorithms, because the real exam is in February.</li>
+      <li>Don't cut Networks to make room for Algorithms.</li>
+      <li>If the first past paper goes badly in a subject you've already studied, give it the first catch-up slots.</li></ol></div>`);
+  }
+}
+
+function renderSubjects() {
+  const box = $("subjects"); box.innerHTML = "";
+  Object.entries(SUBJECTS).sort((a, b) => a[1].exam.localeCompare(b[1].exam)).forEach(([k, sub]) => {
+    const ss = SESSIONS.filter(s => s.subj === k);
+    const tot = ss.reduce((a, s) => a + s.h, 0), done = ss.reduce((a, s) => a + Math.min(s.h, doneOf(s.id)), 0);
+    const days = diffDays(TODAY, sub.exam);
+    const when = days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : days === 0 ? "today!" : "done";
+    box.insertAdjacentHTML("beforeend", `<div class="subj-row">
+      <div class="top"><span><span class="dot" style="background:${sub.color}"></span>${sub.name}</span>
+      <small>${hfmt(done)} / ${tot} h · ${fmt(sub.exam, { day: "numeric", month: "short" })} (${when})</small></div>
+      <div class="bar"><div style="width:${(done / tot * 100).toFixed(1)}%;background:${sub.color}"></div></div></div>`);
+  });
+}
+
+function renderTodo() {
+  const box = $("todo"); box.innerHTML = "";
+  TODO.forEach((t, i) => {
+    const l = document.createElement("label");
+    l.className = state.todo[i] ? "checked" : "";
+    l.innerHTML = `<input type="checkbox" ${state.todo[i] ? "checked" : ""}><span>${t}</span>`;
+    l.querySelector("input").onchange = e => { state.todo[i] = e.target.checked; save(); };
+    box.appendChild(l);
+  });
+}
+
+function level(h) { return h <= 0 ? 0 : h < 1.5 ? 1 : h < 3 ? 2 : h < 4.5 ? 3 : 4; }
+
+function renderHeat() {
+  const heat = $("heat"); heat.innerHTML = "";
+  let d = START; while (parse(d).getDay() !== 1) d = addDays(d, -1); // back to Monday
+  const examDays = new Set(Object.values(SUBJECTS).map(s => s.exam));
+  let lastMonth = "";
+  while (d <= END) {
+    const col = document.createElement("div"); col.className = "col";
+    const m = fmt(d, { month: "short" });
+    col.innerHTML = `<div class="lbl">${m !== lastMonth ? m : ""}</div>`; lastMonth = m;
+    for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
+      const c = document.createElement("div");
+      const date = d;
+      if (date < START || date > END) { c.className = "cell out"; col.appendChild(c); continue; }
+      const h = hoursOn(date), planned = SESSIONS.filter(s => s.date === date).reduce((a, s) => a + s.h, 0);
+      c.className = `cell l${level(h)}` + (date > TODAY ? " future" : "") + (examDays.has(date) ? " exam" : "")
+        + (date === TODAY ? " today" : "") + (date === view && date !== TODAY ? " sel" : "");
+      c.title = `${fmt(date)} · ${hfmt(h)} studied` + (planned ? ` (${planned} h planned)` : examDays.has(date) ? " · exam day" : " · free day");
+      c.onclick = () => { view = date; render(); $("dayCard").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      col.appendChild(c);
+    }
+    heat.appendChild(col);
+  }
+
+  // stats
+  const studied = new Set(state.logs.filter(l => l.h > 0).map(l => l.d));
+  // Streak: consecutive study days going back from today. Today not logged yet,
+  // planned free days and exam days don't break it.
+  let streak = 0;
+  for (let s = TODAY > END ? END : TODAY; s >= START; s = addDays(s, -1)) {
+    if (studied.has(s)) streak++;
+    else if (s !== TODAY && SESSIONS.some(x => x.date === s)) break;
+  }
+  const total = state.logs.reduce((a, l) => a + l.h, 0);
+  $("stStreak").textContent = streak;
+  $("stDays").textContent = studied.size;
+  $("stBacklog").textContent = hfmt(backlog(TODAY < START ? START : TODAY).reduce((a, x) => a + remainingOf(x.id), 0));
+  $("stAvg").textContent = hfmt(studied.size ? total / studied.size : 0);
+}
+
+function renderTop() {
+  const done = SESSIONS.reduce((a, s) => a + Math.min(s.h, doneOf(s.id)), 0);
+  $("totDone").textContent = r1(done); $("totPlanned").textContent = $("totPlanned2").textContent = TOTAL;
+  $("totPct").textContent = (done / TOTAL * 100).toFixed(0) + "%";
+  $("totBar").style.width = (done / TOTAL * 100) + "%";
+  const next = Object.values(SUBJECTS).filter(s => s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
+  if (!next.length) { $("nextExam").textContent = "🎉 All exams done"; return; }
+  const day = next[0].exam, names = next.filter(s => s.exam === day).map(s => s.name).join(" + ");
+  const n = diffDays(TODAY, day);
+  $("nextExam").innerHTML = `🎯 Next: <b>${names}</b> · ${n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`}`;
+}
+
+function render() { renderTop(); renderDay(); renderSubjects(); renderTodo(); renderHeat(); }
+
+/* ---------- Controls ---------- */
+$("prevDay").onclick = () => { view = addDays(view, -1); render(); };
+$("nextDay").onclick = () => { view = addDays(view, 1); render(); };
+$("todayBtn").onclick = () => { view = TODAY; render(); };
+$("exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }));
+  a.download = `study-plan-backup-${TODAY}.json`; a.click();
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  try {
+    const s = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(s.logs)) throw 0;
+    state = { todo: {}, ...s }; save();
+  } catch { alert("That file isn't a valid backup."); }
+  e.target.value = "";
+};
+$("resetBtn").onclick = () => { if (confirm("Delete all logged progress?")) { state = { logs: [], todo: {} }; save(); } };
+
+render();
+</script>
+</body>
+</html>
