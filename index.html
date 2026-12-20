@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Plan · January 2027 exams</title>
+<title>Study Plan · January–February 2027 exams</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 <style>
   :root {
@@ -106,7 +106,7 @@
   <header>
     <div>
       <h1>📚 Study plan</h1>
-      <div class="sub">January 2027 exams · 19 Dec → 29 Jan · <span id="totPlanned"></span> h planned</div>
+      <div class="sub">January–February 2027 exams · 19 Dec → 12 Feb · <span id="totPlanned"></span> h planned</div>
     </div>
     <div id="nextExam" class="chip"></div>
   </header>
@@ -172,7 +172,7 @@
 </div>
 
 <script>
-/* ---------- Plan data (from the Notion page "Study plan: January 2027 exams") ---------- */
+/* ---------- Plan data (from the Notion page "Study plan: January–February 2027 exams") ---------- */
 const SUBJECTS = {
   Networks:    { name: "Computer Networks", exam: "2027-01-25", color: "#0969da", prio: 0 },
   Algebra:     { name: "Algebra",           exam: "2027-01-25", color: "#8250df", prio: 1 },
@@ -180,7 +180,9 @@ const SUBJECTS = {
   Cyber:       { name: "Cyber",             exam: "2027-01-15", color: "#cf222e", prio: 1 },
   Logic:       { name: "Logic",             exam: "2027-01-18", color: "#bc4c00", prio: 1 },
   OS:          { name: "Operating Systems", exam: "2027-01-29", color: "#1a7f37", prio: 1 },
-  Algorithms:  { name: "Algorithms",        exam: "2027-01-19", color: "#9a6700", prio: 2 } // cut first if behind
+  AlgoTrial:   { name: "Algorithms (trial)", exam: "2027-01-19", color: "#d4a72c", prio: 2 }, // cut first if behind
+  // Date not published yet: "exam" is only the first day after the study plan. Set the real date and remove tbc.
+  Algorithms:  { name: "Algorithms",        exam: "2027-02-13", color: "#9a6700", prio: 1, tbc: true }
 };
 // Slot: array of [subject, hours, task] | {note, kind} where kind: free | catch | exam
 const F = { note: "Free", kind: "free" };
@@ -189,37 +191,37 @@ const X = (...s) => ({ note: "🎯 " + s.map(k => SUBJECTS[k].name.toUpperCase()
 const PLAN = {
   "2026-12-19": [[["Algebra",2,"Review the theory, mark what you don't remember (11:00–13:00)"]],
                  [["Algebra",1,"Exercises (15:00–16:00)"],["Programming",2,"Review the basics and do a few exercises (16:15–18:15)"]]],
-  "2026-12-20": [[["Networks",3,"Mark what's missing compared with the syllabus, then the 8 and 9 October lectures"]],[["Algorithms",2,"Complexity and recurrences"]]],
-  "2026-12-21": [[["Networks",3,"Lectures up to 15 October, from the telephone to modems"]],[["Algorithms",2,"Sorting"]]],
-  "2026-12-22": [[["Networks",3,"Mobile telephony and error correction"]],[["Algorithms",2,"Basic data structures"]]],
-  "2026-12-23": [[["Networks",3,"Data link layer and protocols"]],[["Algorithms",2,"Trees and heaps"]]],
+  "2026-12-20": [[["Networks",3,"Mark what's missing compared with the syllabus, then the 8 and 9 October lectures (if you haven't started: 11:15–12:45 and 15:00–16:30)"]],[["Algebra",1,"Theory of the topics marked on the 19th (16:45–17:45)"]]],
+  "2026-12-21": [[["Networks",3,"Lectures up to 15 October, from the telephone to modems"]],[["Programming",2,"Redo the exercises you found hard on the 19th"]]],
+  "2026-12-22": [[["Networks",3,"Mobile telephony and error correction"]],[["Algebra",2,"Finish the theory of the topics marked on the 19th"]]],
+  "2026-12-23": [[["Networks",3,"Data link layer and protocols"]],[["Programming",2,"Exercises by topic, from easy to medium"]]],
   "2026-12-24": [[["Algebra",2,"Exercises on the topics marked on the 19th"]], F],
   "2026-12-25": [F, F],
   "2026-12-26": [F, F],
-  "2026-12-27": [[["Networks",3,"Topics after data link, part 1"]],[["Algorithms",2,"Hashing"]]],
+  "2026-12-27": [[["Networks",3,"Topics after data link, part 1"]],[["Logic",2,"Quick review, mark your weak points"]]],
   "2026-12-28": [[["Networks",3,"Topics after data link, part 2"]],[["Programming",2,"One past paper, mark your mistakes"]]],
   "2026-12-29": [[["Networks",3,"Topics after data link, part 3"]],[["OS",2,"Quick review, mark your weak points"]]],
   "2026-12-30": [[["Networks",3,"Part 4, syllabus finished"]],[["Algebra",2,"One past paper, mark your mistakes"]]],
   "2026-12-31": [[["Algebra",2,"Theory and worked examples on your weak topics from the 30th"]], F],
   "2027-01-01": [F, F],
-  "2027-01-02": [[["Networks",3,"Exercises, first half of the syllabus"]],[["Algorithms",2,"Graphs and traversals"]]],
-  "2027-01-03": [[["Algorithms",3,"Shortest paths and spanning trees"]],[["Programming",2,"Exercises on your mistakes from the 28th"]]],
-  "2027-01-04": [[["Algebra",3,"Exercises on your mistakes from the 30th"]], C],
-  "2027-01-05": [[["Algorithms",3,"Greedy and dynamic programming"]], C],
+  "2027-01-02": [[["Networks",3,"Exercises, first half of the syllabus"]],[["Programming",2,"Exercises on your mistakes from the 28th"]]],
+  "2027-01-03": [[["Algebra",3,"Exercises on your mistakes from the 30th"]],[["OS",2,"Questions and exercises on your weak points from the 29th"]]],
+  "2027-01-04": [[["Logic",3,"Exercises on your weak points from the 27th"]], C],
+  "2027-01-05": [[["Programming",3,"First timed past paper and corrections"]], C],
   "2027-01-06": [F, F],
   "2027-01-07": [[["Networks",3,"Exercises and theory, second half of the syllabus"]], F],
-  "2027-01-08": [[["Algorithms",3,"Dynamic programming, exercises"]],[["Logic",2,"One past paper, mark your mistakes"]]],
+  "2027-01-08": [[["Algebra",3,"Second past paper, mark your mistakes"]],[["Logic",2,"One past paper, mark your mistakes"]]],
   "2027-01-09": [[["Networks",3,"First timed mock exam"]], C],
   "2027-01-10": [F, F],
-  "2027-01-11": [[["Algorithms",3,"Past paper"]],[["Cyber",2,"Review, first half"]]],
-  "2027-01-12": [[["Programming",3,"One timed past paper and corrections"]],[["Algebra",2,"Second past paper, mark your mistakes"]]],
+  "2027-01-11": [[["Algebra",3,"Exercises on your mistakes from the 8th"]],[["Cyber",2,"Review, first half"]]],
+  "2027-01-12": [[["Programming",3,"Second timed past paper and corrections"]],[["Logic",2,"Exercises on your mistakes from the 8th"]]],
   "2027-01-13": [[["Cyber",2,"Review, second half"]],[["Programming",2,"Exercises on your mistakes from the 12th"]]],
   "2027-01-14": [[["Cyber",3,"Mock exam and corrections"]], F],
   "2027-01-15": [X("Cyber"), F],
-  "2027-01-16": [[["Logic",3,"Exercises by type"]],[["Algebra",2,"Exercises on your mistakes from the 12th"]]],
-  "2027-01-17": [[["Logic",2,"Mock exam and corrections"]],[["Programming",2,"Second timed past paper"]]],
-  "2027-01-18": [X("Logic"), [["Programming",2,"Corrections from the 17th and mixed exercises"]]],
-  "2027-01-19": [X("Algorithms"), { note: "Write down what came up, then free", kind: "free" }],
+  "2027-01-16": [[["Logic",3,"Exercises by type"]],[["AlgoTrial",2,"Quick overview: complexity, sorting, basic data structures"]]],
+  "2027-01-17": [[["Logic",2,"Mock exam and corrections"]],[["Algebra",2,"Mixed exercises"]]],
+  "2027-01-18": [X("Logic"), [["AlgoTrial",2,"Read one past paper to learn the format, try the easiest exercises"]]],
+  "2027-01-19": [X("AlgoTrial"), { note: "Write down what came up (you'll need it in February), then free", kind: "free" }],
   "2027-01-20": [[["Networks",3,"Mistakes from the mock exam, review of the first half"]],[["Algebra",2,"Exercises by type"]]],
   "2027-01-21": [[["Networks",2,"Review, second half"]],[["Programming",2,"Mixed exercises"]]],
   "2027-01-22": [[["Networks",3,"Second timed mock exam"]], C],
@@ -229,14 +231,29 @@ const PLAN = {
   "2027-01-26": [[["Programming",3,"Mock exam and corrections"]], F],
   "2027-01-27": [X("Programming"), F],
   "2027-01-28": [[["OS",3,"Review, starting from the weak points you marked on 29 December"]],[["OS",2,"Mock exam and questions"]]],
-  "2027-01-29": [X("OS"), { note: "Done! 🎉", kind: "free" }]
+  "2027-01-29": [X("OS"), { note: "January done! 🎉", kind: "free" }],
+  "2027-01-30": [F, F],
+  "2027-01-31": [F, F],
+  "2027-02-01": [[["Algorithms",3,"Go over what came up on 19 January, then complexity and recurrences"]],[["Algorithms",2,"Exercises on complexity and recurrences"]]],
+  "2027-02-02": [[["Algorithms",3,"Sorting"]],[["Algorithms",2,"Exercises on sorting"]]],
+  "2027-02-03": [[["Algorithms",3,"Basic data structures and heaps"]],[["Algorithms",2,"Exercises on data structures and heaps"]]],
+  "2027-02-04": [[["Algorithms",3,"Trees and search trees"]],[["Algorithms",2,"Exercises on trees"]]],
+  "2027-02-05": [[["Algorithms",3,"Hashing, then review of the week"]],[["Algorithms",2,"Mixed exercises on the week's topics"]]],
+  "2027-02-06": [[["Algorithms",3,"Graphs and traversals"]], F],
+  "2027-02-07": [F, F],
+  "2027-02-08": [[["Algorithms",3,"Shortest paths and spanning trees"]],[["Algorithms",2,"Exercises on graphs"]]],
+  "2027-02-09": [[["Algorithms",3,"Greedy and dynamic programming"]],[["Algorithms",2,"Exercises on dynamic programming"]]],
+  "2027-02-10": [[["Algorithms",3,"First timed past paper"]],[["Algorithms",2,"Corrections and exercises on your mistakes"]]],
+  "2027-02-11": [[["Algorithms",3,"Second timed past paper"]],[["Algorithms",2,"Corrections and exercises on your mistakes"]]],
+  "2027-02-12": [[["Algorithms",3,"Final review of your weak points"]], { note: "Ready for the exam 💪", kind: "free" }]
 };
 const TODO = [
   "Check the registration deadlines for all 7 exams",
   "Check that the times of Algebra and Computer Networks, both on the 25th, don't overlap",
-  "Download the syllabus and past papers for every exam"
+  "Download the syllabus and past papers for every exam",
+  "Find the date of the February Algorithms exam and register"
 ];
-const START = "2026-12-19", END = "2027-01-29";
+const START = "2026-12-19", END = "2027-02-12";
 
 /* ---------- Derived session list ---------- */
 const SESSIONS = []; // {id, date, slot, subj, h, task}
@@ -370,8 +387,8 @@ function renderDay() {
 
   if (isToday && carriedLeft >= 3) {
     body.insertAdjacentHTML("beforeend", `<div class="banner"><b>Falling behind?</b> From your plan:
-      <ol><li>Use the Catch-up slots first.</li><li>Then cut Algorithms, because the real exam is in February.</li>
-      <li>Don't cut Networks to make room for Algorithms.</li>
+      <ol><li>Use the Catch-up slots first.</li><li>Then cut the prep for the Algorithms trial: the real exam is in February.</li>
+      <li>Before 29 January, don't start the serious Algorithms study.</li>
       <li>If the first past paper goes badly in a subject you've already studied, give it the first catch-up slots.</li></ol></div>`);
   }
 }
@@ -382,10 +399,10 @@ function renderSubjects() {
     const ss = SESSIONS.filter(s => s.subj === k);
     const tot = ss.reduce((a, s) => a + s.h, 0), done = ss.reduce((a, s) => a + Math.min(s.h, doneOf(s.id)), 0);
     const days = diffDays(TODAY, sub.exam);
-    const when = days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : days === 0 ? "today!" : "done";
+    const when = sub.tbc ? "date to confirm" : days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : days === 0 ? "today!" : "done";
     box.insertAdjacentHTML("beforeend", `<div class="subj-row">
       <div class="top"><span><span class="dot" style="background:${sub.color}"></span>${sub.name}</span>
-      <small>${hfmt(done)} / ${tot} h · ${fmt(sub.exam, { day: "numeric", month: "short" })} (${when})</small></div>
+      <small>${hfmt(done)} / ${tot} h · ${sub.tbc ? fmt(sub.exam, { month: "long" }) : fmt(sub.exam, { day: "numeric", month: "short" })} (${when})</small></div>
       <div class="bar"><div style="width:${(done / tot * 100).toFixed(1)}%;background:${sub.color}"></div></div></div>`);
   });
 }
@@ -406,7 +423,7 @@ function level(h) { return h <= 0 ? 0 : h < 1.5 ? 1 : h < 3 ? 2 : h < 4.5 ? 3 : 
 function renderHeat() {
   const heat = $("heat"); heat.innerHTML = "";
   let d = START; while (parse(d).getDay() !== 1) d = addDays(d, -1); // back to Monday
-  const examDays = new Set(Object.values(SUBJECTS).map(s => s.exam));
+  const examDays = new Set(Object.values(SUBJECTS).filter(s => !s.tbc).map(s => s.exam));
   let lastMonth = "";
   while (d <= END) {
     const col = document.createElement("div"); col.className = "col";
@@ -450,6 +467,7 @@ function renderTop() {
   const next = Object.values(SUBJECTS).filter(s => s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
   if (!next.length) { $("nextExam").textContent = "🎉 All exams done"; return; }
   const day = next[0].exam, names = next.filter(s => s.exam === day).map(s => s.name).join(" + ");
+  if (next[0].tbc) { $("nextExam").innerHTML = `🎯 Next: <b>${names}</b> · ${fmt(day, { month: "long" })}, date to confirm`; return; }
   const n = diffDays(TODAY, day);
   $("nextExam").innerHTML = `🎯 Next: <b>${names}</b> · ${n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`}`;
 }
