@@ -187,6 +187,7 @@ const SUBJECTS = {
 // Slot: array of [subject, hours, task] | {note, kind} where kind: free | catch | exam
 const F = { note: "Free", kind: "free" };
 const C = { note: "Catch-up: use it for anything left over", kind: "catch" };
+const AWAY = { note: "Away: no study ✈️", kind: "free" };
 const X = (...s) => ({ note: "🎯 " + s.map(k => SUBJECTS[k].name.toUpperCase()).join(" + ") + " EXAM", kind: "exam", exams: s });
 const PLAN = {
   "2026-12-19": [[["Algebra",2,"Review the theory, mark what you don't remember (11:00–13:00)"]],
@@ -196,25 +197,25 @@ const PLAN = {
   "2026-12-22": [[["Networks",3,"Mobile telephony and error correction"]],[["Algebra",2,"Finish the theory of the topics marked on the 19th"]]],
   "2026-12-23": [[["Networks",3,"Data link layer and protocols"]],[["Programming",2,"Exercises by topic, from easy to medium"]]],
   "2026-12-24": [[["Algebra",2,"Exercises on the topics marked on the 19th"]], F],
-  "2026-12-25": [F, F],
-  "2026-12-26": [F, F],
+  "2026-12-25": [[["Algebra",2,"Chill: exercises on the topics still marked as weak"]],[["Networks",1,"Light review of what you covered 20–23 Dec"]]],
+  "2026-12-26": [[["Programming",3,"Review the basics, exercises, mark your weak points"]],[["Networks",3,"Review from the 8 October lectures to the data link layer, with exercises"]]],
   "2026-12-27": [[["Networks",3,"Topics after data link, part 1"]],[["Logic",2,"Quick review, mark your weak points"]]],
   "2026-12-28": [[["Networks",3,"Topics after data link, part 2"]],[["Programming",2,"One past paper, mark your mistakes"]]],
   "2026-12-29": [[["Networks",3,"Topics after data link, part 3"]],[["OS",2,"Quick review, mark your weak points"]]],
   "2026-12-30": [[["Networks",3,"Part 4, syllabus finished"]],[["Algebra",2,"One past paper, mark your mistakes"]]],
-  "2026-12-31": [[["Algebra",2,"Theory and worked examples on your weak topics from the 30th"]], F],
+  "2026-12-31": [[["Algebra",3,"Theory and worked examples on your weak topics from the 30th"]], { note: "Free: New Year's Eve 🎆", kind: "free" }],
   "2027-01-01": [F, F],
-  "2027-01-02": [[["Networks",3,"Exercises, first half of the syllabus"]],[["Programming",2,"Exercises on your mistakes from the 28th"]]],
-  "2027-01-03": [[["Algebra",3,"Exercises on your mistakes from the 30th"]],[["OS",2,"Questions and exercises on your weak points from the 29th"]]],
-  "2027-01-04": [[["Logic",3,"Exercises on your weak points from the 27th"]], C],
-  "2027-01-05": [[["Programming",3,"First timed past paper and corrections"]], C],
-  "2027-01-06": [F, F],
-  "2027-01-07": [[["Networks",3,"Exercises and theory, second half of the syllabus"]], F],
-  "2027-01-08": [[["Algebra",3,"Second past paper, mark your mistakes"]],[["Logic",2,"One past paper, mark your mistakes"]]],
-  "2027-01-09": [[["Networks",3,"First timed mock exam"]], C],
-  "2027-01-10": [F, F],
-  "2027-01-11": [[["Algebra",3,"Exercises on your mistakes from the 8th"]],[["Cyber",2,"Review, first half"]]],
-  "2027-01-12": [[["Programming",3,"Second timed past paper and corrections"]],[["Logic",2,"Exercises on your mistakes from the 8th"]]],
+  "2027-01-02": [[["Networks",3,"Exercises, first half of the syllabus"]],[["Algebra",2,"Exercises on the topics reviewed on the 31st"]]],
+  "2027-01-03": [[["Algebra",3,"Exercises on your mistakes from the 30th"]],[["Networks",2,"Exercises, second half of the syllabus (start)"]]],
+  "2027-01-04": [[["Networks",3,"Exercises and theory, second half of the syllabus"]],[["Algebra",2,"Exercises by topic on your weak points"]]],
+  "2027-01-05": [[["Networks",3,"First timed mock exam"]],[["Algebra",3,"Second past paper, mark your mistakes"]]],
+  "2027-01-06": [F, [["OS",2,"Questions and exercises on your weak points from the 29th"]]],
+  "2027-01-07": [[["Logic",3,"Exercises on your weak points from the 27th"]],[["Programming",2,"Exercises on your mistakes from the 28th"]]],
+  "2027-01-08": [[["Programming",3,"First timed past paper and corrections"]],[["Logic",2,"One past paper, mark your mistakes"]]],
+  "2027-01-09": [AWAY, AWAY],
+  "2027-01-10": [AWAY, AWAY],
+  "2027-01-11": [AWAY, AWAY],
+  "2027-01-12": [{ note: "Free until 16:00", kind: "free" }, [["Cyber",2,"Review, first half"],["Programming",3,"Second timed past paper and corrections"],["Logic",2,"Exercises on your mistakes from the 8th"]]],
   "2027-01-13": [[["Cyber",2,"Review, second half"]],[["Programming",2,"Exercises on your mistakes from the 12th"]]],
   "2027-01-14": [[["Cyber",3,"Mock exam and corrections"]], F],
   "2027-01-15": [X("Cyber"), F],
@@ -247,6 +248,17 @@ const PLAN = {
   "2027-02-11": [[["Algorithms",3,"Second timed past paper"]],[["Algorithms",2,"Corrections and exercises on your mistakes"]]],
   "2027-02-12": [[["Algorithms",3,"Final review of your weak points"]], { note: "Ready for the exam 💪", kind: "free" }]
 };
+// Per-day notes and slot labels (default: Morning 9:30–12:30, Afternoon 15:00–17/18:00)
+const AWAY_NOTE = "Away, but studying: Algebra and Networks only";
+const DAY_NOTE = {
+  "2026-12-25": "Chill day: Algebra and a bit of Networks review, 3 h",
+  "2026-12-31": "Study only in the morning",
+  "2027-01-01": "No study",
+  "2027-01-02": AWAY_NOTE, "2027-01-03": AWAY_NOTE, "2027-01-04": AWAY_NOTE, "2027-01-05": AWAY_NOTE,
+  "2027-01-09": "Away: no study", "2027-01-10": "Away: no study", "2027-01-11": "Away: no study",
+  "2027-01-12": "Back home: study 16:00–23:00"
+};
+const SLOT_LABELS = { "2027-01-12": ["Morning", "Afternoon + evening · 16:00–23:00"] };
 const TODO = [
   "Check the registration deadlines for all 7 exams",
   "Check that the times of Algebra and Computer Networks, both on the 25th, don't overlap",
@@ -374,7 +386,8 @@ function renderDay() {
     body.insertAdjacentHTML("beforeend", `<div class="slot-label">Left over from previous days</div>`);
     carried.forEach(s => body.appendChild(taskRow(s, date, true)));
   }
-  ["Morning · 9:30–12:30", "Afternoon · 15:00–17/18:00"].forEach((label, si) => {
+  if (DAY_NOTE[date]) body.insertAdjacentHTML("beforeend", `<div class="note" style="margin-top:8px">📌 ${DAY_NOTE[date]}</div>`);
+  (SLOT_LABELS[date] || ["Morning · 9:30–12:30", "Afternoon · 15:00–17/18:00"]).forEach((label, si) => {
     const slot = slots[si];
     body.insertAdjacentHTML("beforeend", `<div class="slot-label">${label}</div>`);
     if (Array.isArray(slot)) todays.filter(s => s.slot === si).forEach(s => body.appendChild(taskRow(s, date, false)));
